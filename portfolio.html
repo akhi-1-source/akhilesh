@@ -1,235 +1,204 @@
-npx create-next-app@latest akhilesh-portfolio --tailwind --typescript --eslint
-cd akhilesh-portfolio
-npm install three @types/three @react-three/fiber @react-three/drei framer-motion lucide-react clsx tailwind-merge
-// tailwind.config.ts
-const config = {
-  theme: {
-    extend: {
-      colors: {
-        primary: "#6366f1",
-        secondary: "#a855f7",
-        dark: "#030014",
-      },
-      backgroundImage: {
-        'glass-gradient': 'linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05))',
-      }
-    },
-  },
-  plugins: [],
-};
-// components/canvas/Scene.tsx
-"use client";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { useScroll, ScrollControls, Float, Stars, PerspectiveCamera } from "@react-three/drei";
-import { useRef } from "react";
-import * as THREE from "three";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akhilesh Gusain — Digital Marketing Portfolio</title>
+  <meta name="description" content="Digital Marketing Enthusiast | Fresher — Portfolio of Akhilesh Gusain" />
 
-function Character({ ...props }) {
-  const group = useRef<THREE.Group>(null);
-  const scroll = useScroll();
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  useFrame((state) => {
-    // Character moves forward based on scroll
-    const scrollOffset = scroll.offset;
-    if (group.current) {
-      group.current.position.z = scrollOffset * -50; // Moves "into" the screen
-      group.current.rotation.y = Math.sin(state.clock.elapsedTime) * 0.2;
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      --cyan: rgba(112,180,255,1);
+      --cyan-dim: rgba(112,180,255,0.7);
+      --purple: rgba(155,100,255,1);
+      --magenta: rgba(191,57,204,1);
+      --bg: rgb(4,4,18);
+      --text: rgba(220,235,255,0.95);
+      --text-muted: rgba(140,170,210,0.8);
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
     }
-  });
 
-  return (
-    <group ref={group} {...props}>
-      {/* Placeholder for 3D Character - Replace with GLTFLoader */}
-      <mesh>
-        <capsuleGeometry args={[0.5, 1.5, 4, 8]} />
-        <meshStandardMaterial color="#6366f1" emissive="#6366f1" emissiveIntensity={2} />
-      </mesh>
-    </group>
-  );
-}
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-body); background: var(--bg); color: var(--text); overflow-x: hidden; }
 
-export default function Scene() {
-  return (
-    <div className="fixed inset-0 -z-10">
-      <Canvas shadows>
-        <PerspectiveCamera makeDefault position={[0, 2, 10]} />
-        <ambientLight intensity={0.5} />
-        <pointLight position={[10, 10, 10]} intensity={1.5} color="#a855f7" />
-        
-        <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
-        
-        <ScrollControls pages={6} damping={0.1}>
-          <Character position={[2, -1, 0]} />
-        </ScrollControls>
-      </Canvas>
+    /* BACKGROUND BLOBS */
+    #bg-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; }
+    .blob-1 { width: 600px; height: 600px; background: var(--cyan); top: -200px; left: -100px; opacity: 0.15; }
+
+    /* NAVBAR */
+    #navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 64px; display: flex; align-items: center; transition: 0.4s; }
+    #navbar.scrolled { background: rgba(5,5,20,0.9); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(112,180,255,0.1); }
+    .nav-inner { max-width: 1200px; margin: 0 auto; width: 100%; padding: 0 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .nav-logo-badge { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, var(--cyan), var(--magenta)); display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .nav-links { display: flex; gap: 1rem; }
+    .nav-link { background: none; border: none; color: var(--text-muted); cursor: pointer; font-family: var(--font-display); font-size: 0.75rem; text-transform: uppercase; }
+    .nav-link:hover { color: var(--cyan); }
+
+    /* LAYOUT */
+    main { position: relative; z-index: 1; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+    section { padding: 5rem 0; }
+    .section-title { font-family: var(--font-display); font-size: 2.5rem; text-align: center; margin-bottom: 3rem; }
+    .gradient-text { background: linear-gradient(135deg, var(--cyan), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* GLASS CARD */
+    .glass-card { background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); border-radius: 1.25rem; }
+
+    /* HERO */
+    .hero-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; align-items: center; min-height: 80vh; }
+    .profile-img-wrap { width: 280px; height: 280px; border-radius: 50%; border: 3px solid var(--cyan); overflow: hidden; box-shadow: 0 0 30px rgba(112,180,255,0.3); }
+    .profile-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* SKILLS SECTION (Kept as requested) */
+    .skills-cloud { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+    .skill-tag { padding: 0.6rem 1.2rem; border-radius: 999px; background: rgba(112,180,255,0.1); border: 1px solid rgba(112,180,255,0.2); font-size: 0.85rem; }
+
+    /* IMAGE GALLERY */
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+    .gallery-item { position: relative; border-radius: 1rem; overflow: hidden; aspect-ratio: 4/5; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.4s; }
+    .gallery-item:hover img { transform: scale(1.1); }
+    .gallery-overlay { position: absolute; inset: 0; background: linear-gradient(transparent, rgba(0,0,0,0.8)); display: flex; flex-direction: column; justify-content: flex-end; padding: 1.5rem; opacity: 0; transition: 0.3s; }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+    /* VIDEOS */
+    .videos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; }
+    .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 1rem; overflow: hidden; }
+    .video-wrapper iframe, .video-wrapper video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+    /* ANIMATIONS */
+    .reveal { opacity: 0; transform: translateY(20px); transition: 0.6s; }
+    .reveal.visible { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+
+<div id="bg-canvas"><div class="blob blob-1"></div></div>
+
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo-badge">AG</div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="scrollTo('home')">Home</button>
+      <button class="nav-link" onclick="scrollTo('visuals')">Images</button>
+      <button class="nav-link" onclick="scrollTo('reels')">Videos</button>
+      <button class="nav-link" onclick="scrollTo('skills')">Skills</button>
     </div>
-  );
-}
-          // components/Navbar.tsx
-"use client";
-import { motion } from "framer-motion";
-import Link from "next/link";
+  </div>
+</nav>
 
-const navLinks = ["Projects", "Class Tasks", "Videos", "Creatives", "Certificates", "Contact"];
-
-export default function Navbar() {
-  return (
-    <nav className="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-4xl">
-      <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-full px-8 py-4 flex justify-between items-center shadow-2xl">
-        <motion.div whileHover={{ scale: 1.1 }} className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-          AG.
-        </motion.div>
-        <div className="hidden md:flex gap-6">
-          {navLinks.map((link) => (
-            <Link key={link} href={`#${link.toLowerCase().replace(" ", "-")}`}>
-              <motion.span 
-                whileHover={{ y: -2, color: "#6366f1" }}
-                className="text-sm text-gray-300 transition-colors cursor-pointer"
-              >
-                {link}
-              </motion.span>
-            </Link>
-          ))}
-        </div>
+<main class="container">
+  
+  <!-- HERO -->
+  <section id="home">
+    <div class="hero-grid">
+      <div class="profile-img-wrap reveal">
+        <img src="https://ui-avatars.com/api/?name=Akhilesh+Gusain&background=1a1a3e&color=70b4ff&size=400" alt="Akhilesh">
       </div>
-    </nav>
-  );
-}
-          // components/Hero.tsx
-"use client";
-import { motion } from "framer-motion";
-import Image from "next/image";
+      <div class="reveal">
+        <h1 class="section-title" style="text-align: left; margin:0;">Hi, I'm <span class="gradient-text">Akhilesh</span></h1>
+        <p style="margin: 1.5rem 0; line-height: 1.7; color: var(--text-muted);">
+          Digital Marketing Enthusiast. I specialize in building brand presence through creative strategy, 
+          paid campaigns, and data-driven insights. Explore my creative work and skillsets below.
+        </p>
+        <button class="skill-tag" style="background: var(--cyan); color: #000; font-weight: bold; cursor: pointer;" onclick="scrollTo('visuals')">View Portfolio</button>
+      </div>
+    </div>
+  </section>
 
-export default function Hero() {
-  return (
-    <section className="min-h-screen flex items-center pt-20 px-6 lg:px-20">
-      <div className="grid lg:grid-cols-2 gap-12 items-center w-full">
-        
-        {/* Left: 3D Floating Profile */}
-        <motion.div 
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          className="relative group"
-        >
-          <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-          <div className="relative bg-dark rounded-2xl overflow-hidden aspect-square flex items-center justify-center border border-white/10">
-            {/* Placeholder for Profile Image */}
-            <div className="w-full h-full bg-[url('/profile.jpg')] bg-cover bg-center transition-transform duration-500 hover:scale-110" />
+  <!-- IMAGE GALLERY (Visuals) -->
+  <section id="visuals">
+    <h2 class="section-title">Creative <span class="gradient-text">Gallery</span></h2>
+    <div class="gallery-grid" id="galleryContainer"></div>
+  </section>
+
+  <!-- VIDEO SHOWCASE (Reels) -->
+  <section id="reels">
+    <h2 class="section-title">Video <span class="gradient-text">Showcase</span></h2>
+    <div class="videos-grid" id="videoContainer"></div>
+  </section>
+
+  <!-- SKILLS SECTION (Main Section Preserved) -->
+  <section id="skills">
+    <h2 class="section-title">Professional <span class="gradient-text">Skills</span></h2>
+    <div class="skills-cloud" id="skillsCloud"></div>
+  </section>
+
+</main>
+
+<script>
+  // IMAGES DATA
+  const IMAGES = [
+    { title: "Social Media Strategy", cat: "Marketing", src: "https://via.placeholder.com/600x800" },
+    { title: "Ad Creative", cat: "Design", src: "https://via.placeholder.com/600x800" },
+    { title: "SEO Audit", cat: "Analytics", src: "https://via.placeholder.com/600x800" }
+  ];
+
+  // VIDEOS DATA
+  const VIDEOS = [
+    { title: "Campaign Reel", type: "youtube", url: "https://www.youtube.com/embed/dQw4w9WgXcQ" },
+    { title: "Shopify Demo", type: "youtube", url: "https://www.youtube.com/embed/dQw4w9WgXcQ" }
+  ];
+
+  // SKILLS DATA
+  const SKILLS = ["SEO", "Google Ads", "Content Strategy", "Meta Ads", "Email Marketing", "Canva", "WordPress", "Analytics", "Copywriting"];
+
+  // Render Functions
+  const render = () => {
+    const gal = document.getElementById('galleryContainer');
+    IMAGES.forEach(img => {
+      gal.innerHTML += `
+        <div class="gallery-item reveal">
+          <img src="${img.src}" alt="${img.title}">
+          <div class="gallery-overlay">
+            <small style="color:var(--cyan)">${img.cat}</small>
+            <strong>${img.title}</strong>
           </div>
-        </motion.div>
+        </div>`;
+    });
 
-        {/* Right: Text Content */}
-        <motion.div 
-          initial={{ opacity: 0, x: 50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          className="space-y-6"
-        >
-          <h1 className="text-5xl lg:text-7xl font-bold leading-tight">
-            Akhilesh <span className="text-primary">Gusain</span>
-          </h1>
-          <div className="bg-white/5 backdrop-blur-md p-6 rounded-2xl border border-white/10">
-            <p className="text-gray-300 leading-relaxed">
-              I am a passionate and motivated fresher in the field of digital marketing... [Insert full text from prompt]
-            </p>
-          </div>
-          <button className="px-8 py-3 bg-primary rounded-full font-medium hover:shadow-[0_0_20px_rgba(99,102,241,0.6)] transition-all">
-            Download Resume
-          </button>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-          // components/Journey.tsx
-"use client";
-import { motion } from "framer-motion";
+    const vid = document.getElementById('videoContainer');
+    VIDEOS.forEach(v => {
+      vid.innerHTML += `
+        <div class="video-card reveal glass-card" style="padding:10px;">
+          <div class="video-wrapper"><iframe src="${v.url}"></iframe></div>
+          <div style="padding:15px;"><strong>${v.title}</strong></div>
+        </div>`;
+    });
 
-const modules = [
-  { title: "Marketing Fundamentals", desc: "Core strategy & branding" },
-  { title: "SEO & Website Ranking", desc: "On-page & Off-page optimization" },
-  { title: "SEM (Google Ads)", desc: "PPC & Search campaigns" },
-  // ... rest of modules
-];
+    const cloud = document.getElementById('skillsCloud');
+    SKILLS.forEach(s => {
+      cloud.innerHTML += `<span class="skill-tag reveal">${s}</span>`;
+    });
+  }
 
-export default function Journey() {
-  return (
-    <section className="py-20 px-6">
-      <h2 className="text-4xl font-bold text-center mb-16">The Learning <span className="text-secondary">Journey</span></h2>
-      <div className="max-w-4xl mx-auto relative">
-        <div className="absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-gradient-to-b from-primary to-secondary opacity-20" />
-        
-        {modules.map((m, i) => (
-          <motion.div 
-            key={i}
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            className={`flex items-center mb-12 ${i % 2 === 0 ? "flex-row-reverse" : ""}`}
-          >
-            <div className="w-1/2 px-6">
-              <div className="bg-white/10 backdrop-blur-lg p-6 rounded-xl border border-white/10 hover:border-primary/50 transition-colors cursor-pointer group">
-                <h3 className="text-xl font-bold group-hover:text-primary">{m.title}</h3>
-                <p className="text-gray-400 text-sm">{m.desc}</p>
-              </div>
-            </div>
-            <div className="z-10 w-4 h-4 bg-primary rounded-full shadow-[0_0_15px_#6366f1]" />
-            <div className="w-1/2" />
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  );
-}
-              // components/Skills.tsx
-const skills = ["Market Research", "SEO", "SEM", "Content Writing", "Meta Ads", "Google Analytics", "Canva"];
+  // Utils
+  function scrollTo(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+  
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
 
-export default function Skills() {
-  return (
-    <section className="py-20 px-6 max-w-6xl mx-auto">
-      <h2 className="text-4xl font-bold mb-12">Expertise</h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {skills.map((skill) => (
-          <motion.div
-            whileHover={{ scale: 1.05, rotateZ: 2 }}
-            key={skill}
-            className="p-6 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl flex flex-col items-center gap-4 hover:shadow-[0_0_25px_rgba(168,85,247,0.2)]"
-          >
-            <div className="w-12 h-12 bg-secondary/20 rounded-full flex items-center justify-center text-secondary font-bold">
-              {skill[0]}
-            </div>
-            <span className="font-medium text-gray-200">{skill}</span>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  );
-}
-              // app/page.tsx
-import Scene from "@/components/canvas/Scene";
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import Journey from "@/components/Journey";
-import Skills from "@/components/Skills";
-import Contact from "@/components/Contact"; // Create similarly to others
+  window.onload = () => {
+    render();
+    document.querySelectorAll('.reveal').forEach(r => obs.observe(r));
+  };
 
-export default function Home() {
-  return (
-    <main className="bg-dark text-white selection:bg-primary/30">
-      <Scene />
-      <Navbar />
-      
-      <div className="relative z-10">
-        <Hero />
-        <Journey />
-        <Skills />
-        {/* Add Tools Carousel here */}
-        <Contact />
-      </div>
-      
-      {/* Custom Cursor Glow */}
-      <div className="fixed top-0 left-0 w-full h-full pointer-events-none z-50 mix-blend-screen opacity-50">
-        <div className="absolute w-[500px] h-[500px] bg-primary/20 blur-[120px] rounded-full -translate-x-1/2 -translate-y-1/2" />
-      </div>
-    </main>
-  );
-}
-        
+  window.onscroll = () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  };
+</script>
+
+</body>
+</html>
